@@ -28,8 +28,8 @@ class $modify(PlayLayer){
 		bool isLevelComplete = false;
 	};
 
-	bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects){
-		if(!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
+	bool init(GJGameLevel* level, bool dontCreateObjects){
+		if(!PlayLayer::init(level, dontCreateObjects)) return false;
 		DataManager::load(level);
 		m_fields->practice = m_isPracticeMode;
 		m_fields->isPracticeMode = m_isPracticeMode;

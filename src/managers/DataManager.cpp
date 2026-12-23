@@ -1,7 +1,7 @@
 #include "DataManager.hpp"
 #include <Geode/utils/file.hpp>
 #include <filesystem>
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
+#include <cvolton.level-id-api/EditorIDs.hpp>
 #include <Geode/Geode.hpp>
 #include <string>
 #include "StatsManager.hpp"
@@ -9,15 +9,15 @@
 
 using namespace geode::prelude;
 
-std::filesystem::path DataManager::levelFilePath{};
+asp::fs::Path DataManager::levelFilePath{};
 
-std::filesystem::path DataManager::getSaveDir() {
+asp::fs::Path DataManager::getSaveDir() {
     return Mod::get()->getSaveDir() / "levels";
 }
 
-std::filesystem::path DataManager::setLevelPath(const std::string& key) {
+asp::fs::Path DataManager::setLevelPath(const std::string& key) {
     levelFilePath = getSaveDir() / (key + ".json");
-	return levelFilePath;
+    return levelFilePath;
 }
 
 std::string DataManager::levelKey(GJGameLevel* level) {
@@ -42,19 +42,16 @@ std::string DataManager::levelKey(GJGameLevel* level) {
 
 bool DataManager::load(GJGameLevel* level) {
     if (!level) return false;
-	if (level->m_levelID.value() < 0) return false; //invalid level ID, likely not a real level
+    if (level->m_levelID.value() < 0) return false; // invalid level ID, likely not a real level
 
-	auto path = setLevelPath(levelKey(level));
+    auto path = setLevelPath(levelKey(level));
 
-    if (!std::filesystem::exists(path)) {
-        StatsManager::setLevelData({}); //reset loaded data to avoid showing wrong stats
-        return loadLegacy(level); //try loading legacy data if exists, otherwise default data will be used
+    if (!path.exists()) {
+        StatsManager::setLevelData({}); // reset loaded data to avoid showing wrong stats
+        return loadLegacy(level); // try loading legacy data if exists, otherwise default data will be used
     }
 
-    auto content = file::readString(path);
-    if (!content) return false;
-
-    auto parsed = matjson::parse(content.unwrap());
+    auto parsed = file::readJson(path);
     if (!parsed) return false;
 
     auto result = parsed.unwrap().as<LevelStats>();

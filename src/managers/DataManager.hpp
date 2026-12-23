@@ -103,9 +103,9 @@ public:
     static bool save();
 
 private:
-    static std::filesystem::path getSaveDir();
-	static std::filesystem::path levelFilePath;
-    static std::filesystem::path setLevelPath(const std::string& key);
+    static asp::fs::Path getSaveDir();
+	static asp::fs::Path levelFilePath;
+    static asp::fs::Path setLevelPath(const std::string& key);
     static bool loadLegacy(GJGameLevel* level);
     static std::string levelKey(GJGameLevel* level);
 };
